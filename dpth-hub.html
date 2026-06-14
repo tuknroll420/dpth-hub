@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DPTH Hub</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #0a0a0a; color: #e0d5c5; font-family: 'Courier New', Courier, monospace; min-height: 100vh; padding-bottom: 80px; }
+  button { font-family: 'Courier New', Courier, monospace; cursor: pointer; }
+  input { font-family: 'Courier New', Courier, monospace; }
+
+  /* Header */
+  .header { border-bottom: 2px solid #1a1a1a; padding: 24px 24px 16px; background: #0d0d0d; }
+  .header-eyebrow { font-size: 11px; letter-spacing: 4px; color: #444; margin-bottom: 5px; text-transform: uppercase; }
+  .header-title { font-size: 22px; font-weight: bold; color: #c8a951; letter-spacing: 1px; }
+  .header-sub { font-size: 11px; color: #444; margin-top: 3px; }
+
+  /* Main tabs */
+  .main-tabs { display: flex; background: #0f0f0f; border-bottom: 1px solid #1a1a1a; }
+  .main-tab { flex: 1; background: transparent; border: none; border-bottom: 2px solid transparent; color: #444; padding: 14px 8px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: normal; transition: all 0.15s; }
+  .main-tab.active { border-bottom-color: #c8a951; color: #c8a951; font-weight: bold; }
+
+  /* Day tabs */
+  .day-tabs { display: flex; overflow-x: auto; background: #111; border-bottom: 1px solid #1e1e1e; padding: 0 8px; gap: 2px; scrollbar-width: none; }
+  .day-tabs::-webkit-scrollbar { display: none; }
+  .day-tab { background: transparent; border: none; border-bottom: 2px solid transparent; color: #555; padding: 12px 10px 10px; font-size: 11px; letter-spacing: 1px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; transition: all 0.15s; }
+  .day-tab.active { background: #1e1e1e; border-bottom-color: #c8a951; color: #c8a951; }
+  .day-tab-sub { font-size: 9px; }
+
+  /* Schedule blocks */
+  .block-row { display: flex; align-items: center; margin-bottom: 2px; border-radius: 0 4px 4px 0; }
+  .block-time { width: 80px; min-width: 80px; padding: 12px 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; border-right: 1px solid #1a1a1a; }
+  .block-time-text { font-size: 12px; font-weight: bold; letter-spacing: 1px; }
+  .block-time input { background: #222; font-size: 11px; padding: 2px 4px; width: 70px; outline: none; border-radius: 2px; }
+  .block-icon { padding: 0 10px; font-size: 16px; min-width: 36px; text-align: center; }
+  .block-label { flex: 1; padding: 12px 4px; }
+  .block-label-main { font-size: 13px; font-weight: bold; color: #e0d5c5; }
+  .block-label-sub { font-size: 10px; color: #3a3a3a; margin-top: 2px; letter-spacing: 1px; }
+  .block-tip-btn { background: transparent; padding: 3px 8px; margin-right: 10px; font-size: 10px; cursor: pointer; border-radius: 2px; letter-spacing: 1px; }
+  .block-duration { padding: 2px 8px; margin-right: 12px; font-size: 10px; border-radius: 2px; letter-spacing: 1px; white-space: nowrap; }
+  .block-tip-panel { font-size: 11px; color: #888; line-height: 1.7; border-top: 1px solid #1a1a1a; padding: 8px 16px 12px 50px; }
+
+  /* Day header */
+  .day-header { padding: 16px 24px 10px; display: flex; align-items: center; justify-content: space-between; }
+  .day-title { font-size: 18px; font-weight: bold; }
+  .day-badge { margin-left: 12px; font-size: 10px; padding: 2px 8px; border-radius: 2px; letter-spacing: 2px; text-transform: uppercase; }
+  .clear-btn { background: transparent; border: 1px solid #2a2a2a; color: #444; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; border-radius: 2px; }
+
+  /* Persist note */
+  .persist-note { margin: 16px 16px 0; padding: 10px 14px; background: #111; border: 1px solid #1a1a1a; border-left: 3px solid #2a2a2a; border-radius: 0 4px 4px 0; font-size: 10px; color: #333; letter-spacing: 1px; }
+
+  /* Sub tabs */
+  .sub-tabs { display: flex; gap: 8px; padding: 16px 16px 12px; }
+  .sub-tab { background: transparent; border: 1px solid #2a2a2a; color: #555; padding: 6px 14px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; border-radius: 2px; transition: all 0.15s; }
+  .sub-tab.active { background: #c8a951; border-color: #c8a951; color: #0a0a0a; font-weight: bold; }
+
+  /* Targets bar */
+  .targets { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 16px 16px; padding: 12px 14px; background: #111; border: 1px solid #1a1a1a; border-radius: 4px; }
+  .target-item { flex: 1 1 100px; }
+  .target-key { font-size: 9px; color: #444; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 3px; }
+  .target-val { font-size: 13px; color: #c8a951; font-weight: bold; }
+
+  /* Cards */
+  .card { background: #111; border: 1px solid #1a1a1a; border-radius: 0 4px 4px 0; margin: 0 16px 10px; padding: 14px 16px; }
+  .card-gold { border-left: 3px solid #c8a951; }
+  .card-green { border-left: 3px solid #4caf50; }
+  .card-orange { border-left: 3px solid #e05c2a; }
+  .card-blue { border-left: 3px solid #6699cc; }
+  .card-purple { border-left: 3px solid #9966cc; }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card-title { font-size: 14px; font-weight: bold; color: #e0d5c5; }
+  .card-sub { font-size: 10px; color: #555; margin-top: 2px; }
+  .card-cal { font-size: 13px; font-weight: bold; color: #c8a951; text-align: right; }
+  .card-protein { font-size: 10px; color: #555; text-align: right; }
+  .card-items { margin-top: 10px; border-top: 1px solid #1a1a1a; padding-top: 10px; }
+  .card-item { font-size: 11px; color: #888; line-height: 1.8; }
+  .card-note { margin-top: 8px; font-size: 11px; color: #555; line-height: 1.6; font-style: italic; }
+  .supp-time { font-size: 11px; color: #4caf50; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .supp-item { font-size: 12px; color: #aaa; line-height: 1.9; }
+  .rule-row { display: flex; align-items: flex-start; gap: 12px; }
+  .rule-num { font-size: 10px; color: #e05c2a; font-weight: bold; min-width: 18px; padding-top: 1px; }
+  .rule-text { font-size: 13px; color: #e0d5c5; line-height: 1.6; }
+
+  /* Week tabs */
+  .week-tabs { display: flex; overflow-x: auto; background: #111; border-bottom: 1px solid #1a1a1a; padding: 0 8px; gap: 2px; scrollbar-width: none; }
+  .week-tabs::-webkit-scrollbar { display: none; }
+  .week-tab { background: transparent; border: none; border-bottom: 2px solid transparent; color: #444; padding: 12px 10px 10px; font-size: 11px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; min-width: 48px; transition: all 0.15s; }
+  .week-tab.active { background: #1a1a1a; }
+
+  /* Week header */
+  .week-header { padding: 18px 24px 10px; }
+  .week-title { font-size: 18px; font-weight: bold; }
+  .week-rest-badge { font-size: 10px; padding: 2px 8px; letter-spacing: 2px; text-transform: uppercase; border-radius: 2px; margin-left: 10px; }
+  .week-focus { font-size: 12px; color: #666; margin-top: 6px; line-height: 1.5; }
+  .week-progress-label { margin-top: 10px; font-size: 11px; color: #3a3a3a; }
+  .progress-bar-bg { height: 3px; background: #1a1a1a; margin-top: 6px; border-radius: 2px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; transition: width 0.3s; }
+
+  /* Section toggle */
+  .section-tabs { display: flex; gap: 6px; padding: 0 16px 12px; }
+  .section-tab { background: transparent; border: 1px solid #2a2a2a; color: #555; padding: 5px 12px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; border-radius: 2px; transition: all 0.15s; }
+  .section-tab.active { font-weight: bold; }
+
+  /* Rest timer */
+  .rest-timer { margin: 0 16px 12px; background: #111; padding: 16px; border-radius: 4px; text-align: center; }
+  .rest-label { font-size: 9px; color: #555; letter-spacing: 3px; margin-bottom: 6px; text-transform: uppercase; }
+  .rest-count { font-size: 44px; font-weight: bold; letter-spacing: 4px; }
+  .rest-sub { font-size: 11px; color: #444; margin-top: 4px; }
+  .rest-skip { margin-top: 10px; background: transparent; border: 1px solid #2a2a2a; color: #444; padding: 5px 18px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; border-radius: 2px; }
+
+  /* Exercise cards */
+  .ex-card { background: #111; border: 1px solid #1a1a1a; border-radius: 4px; margin: 0 16px 10px; overflow: hidden; }
+  .ex-card-inner { padding: 14px 16px 10px; }
+  .ex-name { font-size: 14px; font-weight: bold; color: #e0d5c5; }
+  .ex-sets { font-size: 11px; color: #555; margin-top: 2px; }
+  .ex-muscles { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .ex-muscle { font-size: 9px; padding: 1px 6px; border-radius: 2px; letter-spacing: 1px; text-transform: uppercase; }
+  .ex-note { font-size: 11px; color: #555; margin-top: 10px; line-height: 1.6; border-top: 1px solid #1a1a1a; padding-top: 10px; }
+  .ex-sets-row { display: flex; gap: 8px; padding: 10px 16px 14px; flex-wrap: wrap; align-items: center; }
+  .set-btn { width: 40px; height: 40px; border-radius: 2px; font-weight: bold; font-size: 11px; letter-spacing: 1px; transition: all 0.15s; }
+  .set-hint { font-size: 10px; color: #2a2a2a; margin-left: 4px; }
+
+  /* Stretch cards */
+  .stretch-card { background: #111; margin: 0 16px 8px; padding: 12px 16px; border-radius: 0 4px 4px 0; }
+  .stretch-name { font-size: 13px; font-weight: bold; color: #e0d5c5; }
+  .stretch-detail { font-size: 11px; color: #666; margin-top: 6px; line-height: 1.6; }
+  .section-label { font-size: 10px; color: #555; letter-spacing: 3px; text-transform: uppercase; margin: 0 16px 10px; }
+  .proceed-btn { display: block; width: calc(100% - 32px); margin: 8px 16px 0; padding: 14px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: bold; border: none; border-radius: 2px; color: #0a0a0a; }
+  .lb-note { margin: 8px 16px 0; padding: 12px 14px; border-radius: 0 4px 4px 0; font-size: 11px; line-height: 1.7; }
+
+  /* Week nav */
+  .week-nav { display: flex; gap: 12px; padding: 20px 16px 0; }
+  .week-nav-btn { flex: 1; background: transparent; padding: 12px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; border-radius: 2px; }
+
+  /* Hidden */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">DPTH//CHRG</div>
+  <div class="header-title">Daily Operations Hub</div>
+  <div class="header-sub">Schedule · Nutrition · Workout</div>
+</div>
+
+<div class="main-tabs">
+  <button class="main-tab active" onclick="switchTab('schedule')">Schedule</button>
+  <button class="main-tab" onclick="switchTab('nutrition')">Nutrition</button>
+  <button class="main-tab" onclick="switchTab('workout')">Workout</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ SCHEDULE -->
+<div id="tab-schedule">
+  <div class="day-tabs" id="day-tabs"></div>
+  <div id="day-header"></div>
+  <div id="schedule-blocks" style="padding: 0 16px;"></div>
+  <div class="persist-note">Times save automatically to this device · Fill once, reference daily</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ NUTRITION -->
+<div id="tab-nutrition" class="hidden">
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="switchNutrition('meals')">Meals</button>
+    <button class="sub-tab" onclick="switchNutrition('supps')">Supps</button>
+    <button class="sub-tab" onclick="switchNutrition('rules')">Rules</button>
+  </div>
+  <div class="targets">
+    <div class="target-item"><div class="target-key">Calories</div><div class="target-val">1,300–1,550</div></div>
+    <div class="target-item"><div class="target-key">Protein</div><div class="target-val">~90–100g</div></div>
+    <div class="target-item"><div class="target-key">Deficit</div><div class="target-val">~500 cal/day</div></div>
+    <div class="target-item"><div class="target-key">Goal</div><div class="target-val">~1 lb/week</div></div>
+  </div>
+  <div id="nutrition-content"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ WORKOUT -->
+<div id="tab-workout" class="hidden">
+  <div class="week-tabs" id="week-tabs"></div>
+  <div id="week-header"></div>
+  <div class="section-tabs" id="section-tabs"></div>
+  <div id="rest-timer" class="hidden"></div>
+  <div id="workout-content"></div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const WORKOUT_DAYS = new Set(["Monday","Wednesday","Friday","Sunday"]);
+const LS_KEY = "dpth_times_v1";
+
+const CAT_COLORS = { morning:"#c8a951", work:"#4caf50", workout:"#e05c2a", rest:"#6699cc", evening:"#9966cc" };
+const CAT_LABELS = { morning:"Morning", work:"Deep Work", workout:"Training", rest:"Break", evening:"Evening" };
+
+const BLOCKS = [
+  { id:"wake",       label:"Wake",                  dur:null, cat:"morning", icon:"☀️" },
+  { id:"coffee",     label:"Make Coffee",           dur:5,    cat:"morning", icon:"☕" },
+  { id:"walk1",      label:"Morning Walk (Yogi)",   dur:30,   cat:"morning", icon:"🐾" },
+  { id:"coffee2",    label:"Have Coffee",           dur:20,   cat:"morning", icon:"☕" },
+  { id:"supps",      label:"Supplements & Greens",  dur:5,    cat:"morning", icon:"💊", tip:"Omega-3 + magnesium bisglycinate + greens. One A Day after breakfast." },
+  { id:"brush",      label:"Brush Teeth",           dur:5,    cat:"morning", icon:"🪥" },
+  { id:"shower",     label:"Shower",                dur:15,   cat:"morning", icon:"🚿" },
+  { id:"breakfast",  label:"Breakfast",             dur:20,   cat:"morning", icon:"🍳", tip:"½ cup oats + 1 scoop Ghost Oreo BC + frozen berries. One A Day after." },
+  { id:"dat1",       label:"DAT Session 1",         dur:120,  cat:"work",    icon:"💻" },
+  { id:"walk2",      label:"Midday Walk (Yogi)",    dur:25,   cat:"rest",    icon:"🐾" },
+  { id:"lunch",      label:"Lunch",                 dur:20,   cat:"rest",    icon:"🥗", tip:"⅓ lumberjack sandwich + piece of fruit. Single portion, no seconds." },
+  { id:"dat2",       label:"DAT Session 2",         dur:120,  cat:"work",    icon:"💻" },
+  { id:"dat3",       label:"DAT Session 3",         dur:90,   cat:"work",    icon:"💻" },
+  { id:"workout",    label:"Power Tower",           dur:60,   cat:"workout", icon:"💪", skipAlt:true, tip:"Warm-Up → Circuit → Cool-Down. See Workout tab for your week." },
+  { id:"postshake",  label:"Post-Workout Shake",    dur:5,    cat:"workout", icon:"🥤", skipAlt:true, tip:"1 scoop Ghost + 5g creatine. Within 30–60 min of finishing." },
+  { id:"recovery",   label:"Active Recovery Walk",  dur:20,   cat:"workout", icon:"🚶", altDay:true },
+  { id:"depth",      label:"Depthcharge Writing",   dur:60,   cat:"work",    icon:"📰", noSunday:true },
+  { id:"review",     label:"Weekly Review & Plan",  dur:60,   cat:"work",    icon:"📋", sundayOnly:true },
+  { id:"dinner",     label:"Dinner",                dur:30,   cat:"evening", icon:"🍽️", tip:"Single plate: ½ veg · ¼ protein · ¼ carb. No seconds. Eat slow." },
+  { id:"walk3",      label:"Evening Walk (Yogi)",   dur:25,   cat:"evening", icon:"🐾" },
+  { id:"strips",     label:"White Strips (45 min)", dur:45,   cat:"evening", icon:"🦷", tip:"Put strips on then walk Yogi, write, or work. No food or drink after — overnight is the settling window." },
+  { id:"winddown",   label:"Wind-Down / Screen Off",dur:30,   cat:"evening", icon:"🌙", tip:"Kitchen is closed. Pickle jar of water goes upstairs. No pantry raids." },
+  { id:"bed",        label:"Sleep",                 dur:null, cat:"evening", icon:"💤" },
+];
+
+const MEALS = [
+  { label:"Breakfast", icon:"🍳", cal:"~330", protein:"~31g", timing:"Within 1 hr of waking",
+    items:["½ cup Great Value quick oats","1 scoop Ghost Oreo Birthday Cake","½ cup frozen berries"],
+    note:"Take One A Day after. Omega-3 + magnesium with this meal too." },
+  { label:"Lunch", icon:"🥗", cal:"~300", protein:"~18g", timing:"Midday, after walk",
+    items:["⅓ lumberjack sandwich","Piece of fruit or raw veg on the side"],
+    note:"Simple. No prep. Holds you to dinner without blowing the deficit." },
+  { label:"Dinner", icon:"🍽️", cal:"~550", protein:"~35g", timing:"Evening",
+    items:["Single plate of partner's cooking","½ plate veg · ¼ protein · ¼ carb"],
+    note:"Partner cooks whole ingredients — you're already winning. Just stop at one plate." },
+  { label:"Pre-Bed Snack", icon:"🌙", cal:"~150", protein:"~5g", timing:"Before strips go on",
+    items:["Spoonful of peanut butter","OR handful of nuts","OR piece of fruit"],
+    note:"Intentional. Planned. Takes the edge off before the munchies hit. Not a pantry raid." },
+];
+
+const SUPPS = [
+  { time:"Morning with breakfast", items:["One A Day multivitamin","Jamieson Omega-3 Select","SM Nutrition Magnesium Bisglycinate","Daily greens"] },
+  { time:"Morning oats (every day)", items:["1 scoop Ghost protein (stirred in)"] },
+  { time:"Post-workout (workout days only)", items:["1 scoop Ghost protein","5g Jacked Factory creatine monohydrate"] },
+];
+
+const RULES = [
+  "One plate. No seconds. Ever.",
+  "Plate ratio: ½ veg · ¼ protein · ¼ carb",
+  "Kitchen closes after dinner",
+  "Pickle jar of water goes upstairs — not the pantry",
+  "Planned treat is fine. Spiral is not.",
+  "Eat slow — 20 min for fullness to register",
+];
+
+const WARMUP = [
+  { name:"Arm Circles", detail:"30 sec forward, 30 sec back. Open the shoulders before anything else." },
+  { name:"Hip Circles", detail:"30 sec each direction. Easy on your left hip — never force range." },
+  { name:"Leg Swings", detail:"10 reps front/back + 10 side-to-side each leg. Loosen the hip flexors." },
+  { name:"Cat-Cow", detail:"10 slow reps on all fours. Lower back wakes up, spine decompresses." },
+  { name:"Bodyweight Squat (slow)", detail:"10 reps, just opening the hips. Not a workout set." },
+  { name:"Dead Hang", detail:"20–30 sec from the bar. Let gravity open your shoulders and spine. Don't rush this one." },
+];
+
+const COOLDOWN = [
+  { name:"Chest Doorframe Stretch", detail:"30 sec. Arm at 90°, lean through the doorframe. Both sides." },
+  { name:"Lat Stretch (bar hang)", detail:"30 sec. Feet on ground, hands on bar, let your bodyweight open the lats." },
+  { name:"Tricep Overhead Stretch", detail:"30 sec each arm. Elbow behind head, gentle press down." },
+  { name:"Hip Flexor Lunge", detail:"45 sec each side. Front knee over ankle, sink the back hip. Your left hip needs this." },
+  { name:"Seated Hamstring Stretch", detail:"30 sec each leg. Reach toward the foot, don't bounce." },
+  { name:"Child's Pose", detail:"60 sec. Arms forward, sink the hips back. Lower back decompression. End every session here." },
+];
+
+const WEEKS = [
+  { week:1, label:"Foundation", focus:"Build the pattern. Form over everything.", rest:90, exercises:[
+    { id:"pullup",   name:"Pull-Ups",             sets:3, reps:"3",     muscles:["Back","Biceps"],           note:"Full dead hang start, chin clears bar. If you fail at 2, that's your set." },
+    { id:"dips",     name:"Dips",                 sets:3, reps:"8",     muscles:["Chest","Triceps"],         note:"Controlled descent, full lockout at top. No bouncing." },
+    { id:"pushup",   name:"Push-Ups",             sets:3, reps:"10",    muscles:["Chest","Shoulders"],       note:"Chest to floor. 2-second descent. Slow." },
+    { id:"legraise", name:"Leg Raises",           sets:3, reps:"12",    muscles:["Abs","Hip Flexors"],       note:"No swinging. Switch to knee raises if form breaks." },
+    { id:"squat",    name:"Bodyweight Squats",    sets:2, reps:"20",    muscles:["Quads","Glutes"],          note:"1-second pause at the bottom each rep." },
+    { id:"abroller", name:"Ab Roller (Kneeling)", sets:2, reps:"6",     muscles:["Core","Lower Back"],       note:"Knees ONLY. Roll out only as far as you can return with control." },
+  ]},
+  { week:2, label:"Groove", focus:"Same movements, tighten the form. Add one rep per set where possible.", rest:90, exercises:[
+    { id:"pullup",   name:"Pull-Ups",             sets:3, reps:"3–4",   muscles:["Back","Biceps"],           note:"Push for that 4th rep. 4 on all 3 sets means you're ahead." },
+    { id:"dips",     name:"Dips",                 sets:3, reps:"9",     muscles:["Chest","Triceps"],         note:"If 9 feels easy on set 1, push for 10 on sets 2–3." },
+    { id:"pushup",   name:"Push-Ups",             sets:3, reps:"12",    muscles:["Chest","Shoulders"],       note:"2-second descent is default now, not optional." },
+    { id:"legraise", name:"Leg Raises",           sets:3, reps:"14",    muscles:["Abs","Hip Flexors"],       note:"Don't let the legs just drop — control the descent." },
+    { id:"squat",    name:"Bodyweight Squats",    sets:2, reps:"22",    muscles:["Quads","Glutes"],          note:"Keep the pause. Slight forward lean if knees track weird." },
+    { id:"abroller", name:"Ab Roller (Kneeling)", sets:2, reps:"8",     muscles:["Core","Lower Back"],       note:"Two more reps. Stop the moment lower back sags." },
+  ]},
+  { week:3, label:"Volume", focus:"Add a fourth set to pull-ups and dips. Building work capacity.", rest:75, exercises:[
+    { id:"pullup",   name:"Pull-Ups",             sets:4, reps:"3–4",   muscles:["Back","Biceps"],           note:"Fourth set is a grinder. Even 2 reps counts. Don't skip it." },
+    { id:"dips",     name:"Dips",                 sets:4, reps:"8–9",   muscles:["Chest","Triceps"],         note:"Drop to 8 with the extra set. Quality over ego." },
+    { id:"pushup",   name:"Push-Ups",             sets:3, reps:"14",    muscles:["Chest","Shoulders"],       note:"If 15 is clean, do it." },
+    { id:"legraise", name:"Leg Raises",           sets:3, reps:"15",    muscles:["Abs","Hip Flexors"],       note:"1-second pause at the top each rep." },
+    { id:"squat",    name:"Bodyweight Squats",    sets:3, reps:"20",    muscles:["Quads","Glutes"],          note:"Third set added. 60 sec rest between squat sets." },
+    { id:"abroller", name:"Ab Roller (Kneeling)", sets:3, reps:"8",     muscles:["Core","Lower Back"],       note:"Third set. Drop to 6 reps if lower back fatigues on set 3." },
+  ]},
+  { week:4, label:"Test", focus:"Deload week. Lower volume, max effort. Record everything.", rest:120, exercises:[
+    { id:"pullup",   name:"Pull-Ups",             sets:3, reps:"MAX",   muscles:["Back","Biceps"],           note:"All three sets to max. Full rest between. Write your numbers down." },
+    { id:"dips",     name:"Dips",                 sets:3, reps:"MAX",   muscles:["Chest","Triceps"],         note:"Same — max effort, full rest, record it." },
+    { id:"pushup",   name:"Push-Ups",             sets:2, reps:"MAX",   muscles:["Chest","Shoulders"],       note:"Two max sets. Baseline test, not a grinder." },
+    { id:"legraise", name:"Leg Raises",           sets:2, reps:"MAX",   muscles:["Abs","Hip Flexors"],       note:"Controlled max. Form breaks = set over." },
+    { id:"squat",    name:"Bodyweight Squats",    sets:2, reps:"25",    muscles:["Quads","Glutes"],          note:"Back to 2 sets. Fresh legs, full depth." },
+    { id:"abroller", name:"Ab Roller (Kneeling)", sets:2, reps:"10",    muscles:["Core","Lower Back"],       note:"Deload reps. Focus entirely on form this week." },
+  ]},
+  { week:5, label:"Intensity", focus:"Phase 2. Slower reps, harder contractions. Same reps, double the work.", rest:90, exercises:[
+    { id:"pullup",   name:"Pull-Ups (Slow)",      sets:4, reps:"3–5",   muscles:["Back","Biceps"],           note:"3-second up, 3-second down. Slow pull-ups are a different exercise entirely." },
+    { id:"dips",     name:"Dips (Slow)",          sets:4, reps:"8–10",  muscles:["Chest","Triceps"],         note:"3-second descent. Feel the stretch at the bottom." },
+    { id:"pushup",   name:"Push-Ups (Alt grip)",  sets:3, reps:"12",    muscles:["Chest","Triceps","Shoulders"], note:"Alternate each set: wide (chest) vs close (triceps)." },
+    { id:"legraise", name:"Leg Raises",           sets:3, reps:"15",    muscles:["Abs","Hip Flexors"],       note:"2-second hold at the top. Lower back stays pressed to the pad." },
+    { id:"squat",    name:"Bodyweight Squats",    sets:3, reps:"25",    muscles:["Quads","Glutes"],          note:"Full 25. 3-second descent." },
+    { id:"abroller", name:"Ab Roller (Kneeling)", sets:3, reps:"10",    muscles:["Core","Lower Back"],       note:"10 clean kneeling reps. Attempt 1–2 from standing at end of set 3 only if totally controlled." },
+  ]},
+  { week:6, label:"Push", focus:"More volume, shorter rest. Conditioning becomes part of the workout.", rest:60, exercises:[
+    { id:"pullup",   name:"Pull-Ups",             sets:4, reps:"4–6",   muscles:["Back","Biceps"],           note:"Rest drops to 60 sec. Later sets will be hard. That's the point." },
+    { id:"dips",     name:"Dips",                 sets:4, reps:"10–12", muscles:["Chest","Triceps"],         note:"Hitting 12 on set 1 means weighted dips are in your future." },
+    { id:"pushup",   name:"Push-Ups (Elevated)",  sets:3, reps:"10",    muscles:["Upper Chest","Shoulders"], note:"Feet on dip bars or a chair. Shifts load to upper chest." },
+    { id:"legraise", name:"Leg Raises + Wipers",  sets:4, reps:"15+5",  muscles:["Abs","Obliques"],          note:"15 raises + 5 windshield wipers at the top. One combined set." },
+    { id:"squat",    name:"Bodyweight Squats",    sets:3, reps:"25",    muscles:["Quads","Glutes"],          note:"2-second pause at the bottom. Basically a wall-sit in disguise." },
+    { id:"abroller", name:"Ab Roller",            sets:3, reps:"10–12", muscles:["Core","Lower Back"],       note:"Attempt from standing if week 5 felt controlled. Return to knees if form breaks." },
+  ]},
+  { week:7, label:"Peak", focus:"Hardest week of the program. Don't negotiate with yourself.", rest:60, exercises:[
+    { id:"pullup",   name:"Pull-Ups",             sets:5, reps:"3–5",   muscles:["Back","Biceps"],           note:"Five sets. Set 5 might be 2 reps. Do those 2 reps." },
+    { id:"dips",     name:"Dips",                 sets:5, reps:"8–10",  muscles:["Chest","Triceps"],         note:"Five sets. Grind through the last one." },
+    { id:"pushup",   name:"Push-Ups (Elevated)",  sets:4, reps:"12",    muscles:["Upper Chest","Shoulders"], note:"Four sets elevated. Real shoulder work now." },
+    { id:"legraise", name:"Leg Raises + Tuck",    sets:4, reps:"15+5",  muscles:["Abs","Hip Flexors"],       note:"15 straight + 5 explosive tuck raises (knees to chest). One set." },
+    { id:"squat",    name:"Bodyweight Squats",    sets:3, reps:"30",    muscles:["Quads","Glutes"],          note:"30 reps. Slow, controlled, full depth. Hip will be fine at this pace." },
+    { id:"abroller", name:"Ab Roller (Standing)", sets:3, reps:"8",     muscles:["Core","Lower Back"],       note:"Full standing rollout. If lower back protests at any point, drop to knees immediately." },
+  ]},
+  { week:8, label:"Retest", focus:"Same as week 4. Max effort. Measure how far you've come.", rest:120, exercises:[
+    { id:"pullup",   name:"Pull-Ups",             sets:3, reps:"MAX",   muscles:["Back","Biceps"],           note:"Record every set. Compare to week 4. You will be surprised." },
+    { id:"dips",     name:"Dips",                 sets:3, reps:"MAX",   muscles:["Chest","Triceps"],         note:"Full rest between sets. Benchmark, not a circuit." },
+    { id:"pushup",   name:"Push-Ups",             sets:2, reps:"MAX",   muscles:["Chest","Shoulders"],       note:"Feet elevated if weeks 6–7 went well." },
+    { id:"legraise", name:"Leg Raises",           sets:2, reps:"MAX",   muscles:["Abs","Hip Flexors"],       note:"Controlled to the end. Quality reps only." },
+    { id:"squat",    name:"Bodyweight Squats",    sets:2, reps:"MAX",   muscles:["Quads","Glutes"],          note:"How far can you go? Slow and controlled." },
+    { id:"abroller", name:"Ab Roller (Standing)", sets:2, reps:"MAX",   muscles:["Core","Lower Back"],       note:"Max standing reps with perfect form. This is your new baseline." },
+  ]},
+];
+
+const PHASE_COLORS = { 1:"#c8a951",2:"#c8a951",3:"#e05c2a",4:"#6699cc",5:"#e05c2a",6:"#e05c2a",7:"#cc3333",8:"#6699cc" };
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+
+let activeTab = "schedule";
+let activeDay = "Monday";
+let activeTip = null;
+let nutritionSection = "meals";
+let activeWeek = 0;
+let workoutSection = "warmup";
+let checked = {};
+let restCount = 0;
+let restActive = false;
+let restTimer = null;
+
+function loadTimes() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch { return {}; }
+}
+function saveTimes(times) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(times)); } catch {}
+}
+let times = loadTimes();
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+
+function fmtDur(mins) {
+  if (!mins) return "";
+  if (mins < 60) return mins + "m";
+  const h = Math.floor(mins/60), m = mins%60;
+  return m ? h+"h "+m+"m" : h+"h";
+}
+
+function fmtTime(val) {
+  if (!val) return "——:——";
+  const [h,m] = val.split(":");
+  const hr = parseInt(h);
+  return (hr%12||12)+":"+m+" "+(hr>=12?"PM":"AM");
+}
+
+function blocksForDay(day) {
+  const isWO = WORKOUT_DAYS.has(day), isSun = day==="Sunday";
+  return BLOCKS.filter(b => {
+    if (b.sundayOnly && !isSun) return false;
+    if (b.noSunday && isSun) return false;
+    if (b.skipAlt && !isWO) return false;
+    if (b.altDay && isWO) return false;
+    return true;
+  });
+}
+
+// ─── SCHEDULE ────────────────────────────────────────────────────────────────
+
+function renderDayTabs() {
+  const el = document.getElementById("day-tabs");
+  el.innerHTML = DAYS.map(day => {
+    const wo = WORKOUT_DAYS.has(day), active = day===activeDay;
+    return `<button class="day-tab ${active?"active":""}" onclick="setDay('${day}')">
+      <span style="text-transform:uppercase">${day.slice(0,3)}</span>
+      <span class="day-tab-sub" style="color:${wo?"#e05c2a":"#333"}">${wo?"LIFT":"REST"}</span>
+    </button>`;
+  }).join("");
+}
+
+function renderDayHeader() {
+  const isWO = WORKOUT_DAYS.has(activeDay);
+  document.getElementById("day-header").innerHTML = `
+    <div class="day-header">
+      <div>
+        <span class="day-title">${activeDay}</span>
+        <span class="day-badge" style="background:${isWO?"#3a1a0a":"#1a1a2a"};color:${isWO?"#e05c2a":"#9966cc"}">
+          ${isWO?"💪 Power Tower Day":"🌿 Recovery Day"}
+        </span>
+      </div>
+      <button class="clear-btn" onclick="clearDay()">Clear</button>
+    </div>`;
+}
+
+function renderBlocks() {
+  const blocks = blocksForDay(activeDay);
+  const el = document.getElementById("schedule-blocks");
+  el.innerHTML = blocks.map((b,i) => {
+    const accent = CAT_COLORS[b.cat];
+    const key = activeDay+"__"+b.id;
+    const saved = times[key]||"";
+    const tipOpen = activeTip===b.id;
+    return `
+      <div class="block-row" style="background:${i%2===0?"#111":"#0f0f0f"};border-left:3px solid ${accent}">
+        <div class="block-time" onclick="editTime('${b.id}','${key}')">
+          <span class="block-time-text" style="color:${saved?accent:"#2a2a2a"}">${fmtTime(saved)}</span>
+        </div>
+        <div class="block-icon">${b.icon}</div>
+        <div class="block-label">
+          <div class="block-label-main">${b.label}</div>
+          <div class="block-label-sub">${CAT_LABELS[b.cat]}${b.dur?" · "+fmtDur(b.dur):""}</div>
+        </div>
+        ${b.tip?`<button class="block-tip-btn" style="border:1px solid ${accent}33;color:${tipOpen?accent:"#444"}" onclick="toggleTip('${b.id}')">ℹ</button>`:""}
+        ${b.dur?`<div class="block-duration" style="color:${accent};border:1px solid ${accent}33">${fmtDur(b.dur)}</div>`:""}
+      </div>
+      ${b.tip&&tipOpen?`<div class="block-tip-panel">${b.tip}</div>`:""}`;
+  }).join("");
+}
+
+function renderSchedule() {
+  renderDayTabs();
+  renderDayHeader();
+  renderBlocks();
+}
+
+function setDay(day) {
+  activeDay = day;
+  activeTip = null;
+  renderSchedule();
+}
+
+function toggleTip(id) {
+  activeTip = activeTip===id ? null : id;
+  renderBlocks();
+}
+
+function editTime(blockId, key) {
+  const blocks = blocksForDay(activeDay);
+  const b = blocks.find(x=>x.id===blockId);
+  if (!b) return;
+  const accent = CAT_COLORS[b.cat];
+  const saved = times[key]||"";
+  const el = document.getElementById("schedule-blocks");
+  const rows = el.querySelectorAll(".block-row");
+  const idx = blocks.indexOf(b);
+  const timeDiv = rows[idx]?.querySelector(".block-time");
+  if (!timeDiv) return;
+  timeDiv.innerHTML = `<input type="time" value="${saved}" style="background:#222;border:1px solid ${accent};color:${accent};font-size:11px;padding:2px 4px;width:70px;outline:none;border-radius:2px" 
+    onblur="saveTime('${blockId}','${key}',this.value)" onchange="saveTime('${blockId}','${key}',this.value)" autofocus>`;
+  timeDiv.querySelector("input").focus();
+}
+
+function saveTime(blockId, key, val) {
+  times[key] = val;
+  saveTimes(times);
+  renderBlocks();
+}
+
+function clearDay() {
+  const blocks = blocksForDay(activeDay);
+  blocks.forEach(b => { delete times[activeDay+"__"+b.id]; });
+  saveTimes(times);
+  renderBlocks();
+}
+
+// ─── NUTRITION ───────────────────────────────────────────────────────────────
+
+function switchNutrition(section) {
+  nutritionSection = section;
+  document.querySelectorAll(".sub-tab").forEach((btn,i) => {
+    btn.classList.toggle("active", ["meals","supps","rules"][i]===section);
+  });
+  renderNutrition();
+}
+
+function renderNutrition() {
+  const el = document.getElementById("nutrition-content");
+  if (nutritionSection==="meals") {
+    el.innerHTML = MEALS.map(m => `
+      <div class="card card-gold">
+        <div class="card-header">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:20px">${m.icon}</span>
+              <div><div class="card-title">${m.label}</div><div class="card-sub">${m.timing}</div></div>
+            </div>
+          </div>
+          <div><div class="card-cal">${m.cal} cal</div><div class="card-protein">${m.protein} protein</div></div>
+        </div>
+        <div class="card-items">${m.items.map(i=>`<div class="card-item">· ${i}</div>`).join("")}</div>
+        ${m.note?`<div class="card-note">${m.note}</div>`:""}
+      </div>`).join("");
+  } else if (nutritionSection==="supps") {
+    el.innerHTML = SUPPS.map(s => `
+      <div class="card card-green">
+        <div class="supp-time">⏰ ${s.time}</div>
+        ${s.items.map(i=>`<div class="supp-item">· ${i}</div>`).join("")}
+      </div>`).join("");
+  } else {
+    el.innerHTML = RULES.map((r,i) => `
+      <div class="card card-orange">
+        <div class="rule-row"><span class="rule-num">${i+1}</span><span class="rule-text">${r}</span></div>
+      </div>`).join("");
+  }
+}
+
+// ─── WORKOUT ─────────────────────────────────────────────────────────────────
+
+function renderWeekTabs() {
+  const el = document.getElementById("week-tabs");
+  el.innerHTML = WEEKS.map((w,i) => {
+    const active = i===activeWeek, c = PHASE_COLORS[w.week];
+    return `<button class="week-tab ${active?"active":""}" style="border-bottom-color:${active?c:"transparent"};color:${active?c:"#444"}" onclick="setWeek(${i})">
+      <span style="font-weight:bold">W${w.week}</span>
+      <span style="font-size:9px;text-transform:uppercase;letter-spacing:1px">${w.label.slice(0,4)}</span>
+    </button>`;
+  }).join("");
+}
+
+function renderWeekHeader() {
+  const w = WEEKS[activeWeek], accent = PHASE_COLORS[w.week];
+  const total = w.exercises.reduce((a,e)=>a+e.sets,0);
+  const done = Object.values(checked).filter(Boolean).length;
+  document.getElementById("week-header").innerHTML = `
+    <div class="week-header">
+      <div style="display:flex;align-items:baseline;flex-wrap:wrap">
+        <span class="week-title" style="color:${accent}">Week ${w.week} — ${w.label}</span>
+        <span class="week-rest-badge" style="border:1px solid ${accent}44;color:${accent}">${w.rest}s rest</span>
+      </div>
+      <div class="week-focus">${w.focus}</div>
+      <div class="week-progress-label">${done} / ${total} sets</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${(done/total)*100}%;background:${accent}"></div></div>
+    </div>`;
+}
+
+function renderSectionTabs() {
+  const accent = PHASE_COLORS[WEEKS[activeWeek].week];
+  const tabs = [{id:"warmup",label:"Warm-Up"},{id:"circuit",label:"Circuit"},{id:"cooldown",label:"Cool-Down"}];
+  document.getElementById("section-tabs").innerHTML = tabs.map(t => {
+    const active = workoutSection===t.id;
+    return `<button class="section-tab ${active?"active":""}" 
+      style="background:${active?accent:"transparent"};border-color:${active?accent:"#2a2a2a"};color:${active?"#0a0a0a":"#555"}"
+      onclick="setSection('${t.id}')">${t.label}</button>`;
+  }).join("");
+}
+
+function renderRestTimer() {
+  const el = document.getElementById("rest-timer");
+  const accent = PHASE_COLORS[WEEKS[activeWeek].week];
+  if (!restActive) { el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  el.style.border = `1px solid ${accent}`;
+  const mins = Math.floor(restCount/60), secs = String(restCount%60).padStart(2,"0");
+  el.innerHTML = `
+    <div class="rest-label">Rest Timer</div>
+    <div class="rest-count" style="color:${accent}">${mins}:${secs}</div>
+    <div class="rest-sub">Breathe. Next set when this hits zero.</div>
+    <button class="rest-skip" onclick="skipRest()">Skip</button>`;
+}
+
+function renderWorkoutContent() {
+  const w = WEEKS[activeWeek], accent = PHASE_COLORS[w.week];
+  const el = document.getElementById("workout-content");
+
+  if (workoutSection==="warmup") {
+    el.innerHTML = `<div class="section-label">~8 minutes · Dynamic movement · Do not skip</div>` +
+      WARMUP.map(ex => `<div class="stretch-card" style="border-left:3px solid #c8a951">
+        <div class="stretch-name">${ex.name}</div>
+        <div class="stretch-detail">${ex.detail}</div>
+      </div>`).join("") +
+      `<button class="proceed-btn" style="background:${accent}" onclick="setSection('circuit')">Warm-Up Done → Start Circuit</button>`;
+  } else if (workoutSection==="circuit") {
+    el.innerHTML = w.exercises.map(ex => {
+      const sets = Array.from({length:ex.sets},(_,si)=>{
+        const key = `w${w.week}-${ex.id}-s${si}`;
+        const done = checked[key];
+        return `<button class="set-btn" style="background:${done?accent:"#0d0d0d"};border:1px solid ${done?accent:"#2a2a2a"};color:${done?"#0a0a0a":"#444"}" onclick="toggleSet('${key}')">${done?"✓":"S"+(si+1)}</button>`;
+      }).join("");
+      const muscles = ex.muscles.map(m=>`<span class="ex-muscle" style="border:1px solid ${accent}33;color:${accent}">${m}</span>`).join("");
+      return `<div class="ex-card">
+        <div class="ex-card-inner" style="border-left:3px solid ${accent}">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div class="ex-name">${ex.name}</div><div class="ex-sets">${ex.sets} sets × ${ex.reps} reps</div></div>
+            <div class="ex-muscles">${muscles}</div>
+          </div>
+          <div class="ex-note">${ex.note}</div>
+        </div>
+        <div class="ex-sets-row">${sets}<span class="set-hint">tap to log</span></div>
+      </div>`;
+    }).join("") +
+    `<button class="proceed-btn" style="background:#9966cc" onclick="setSection('cooldown')">Circuit Done → Cool-Down</button>`;
+  } else {
+    el.innerHTML = `<div class="section-label">~8 minutes · Static holds · This is where flexibility gains happen</div>` +
+      COOLDOWN.map(ex => `<div class="stretch-card" style="border-left:3px solid #9966cc">
+        <div class="stretch-name">${ex.name}</div>
+        <div class="stretch-detail">${ex.detail}</div>
+      </div>`).join("") +
+      `<div class="lb-note" style="border-left:3px solid #6699cc;background:#111;border:1px solid #1a1a1a;color:#6699cc">
+        <strong style="font-size:10px;letter-spacing:1px;text-transform:uppercase">Lower back note</strong><br>
+        If anything pulls (not burns — pulls) stop that movement. Never push through sharp lower back pain. The hip stays happy as long as you keep moving.
+      </div>`;
+  }
+
+  // Week nav
+  el.innerHTML += `<div class="week-nav">
+    <button class="week-nav-btn" style="border:1px solid #1e1e1e;color:${activeWeek===0?"#222":"#555"}" onclick="setWeek(${Math.max(0,activeWeek-1)})" ${activeWeek===0?"disabled":""}>← Prev</button>
+    <button class="week-nav-btn" style="background:${activeWeek===WEEKS.length-1?"transparent":accent};border:1px solid ${accent};color:${activeWeek===WEEKS.length-1?"#222":"#0a0a0a"};font-weight:bold" onclick="setWeek(${Math.min(WEEKS.length-1,activeWeek+1)})" ${activeWeek===WEEKS.length-1?"disabled":""}>Next →</button>
+  </div>`;
+}
+
+function renderWorkout() {
+  renderWeekTabs();
+  renderWeekHeader();
+  renderSectionTabs();
+  renderRestTimer();
+  renderWorkoutContent();
+}
+
+function setWeek(i) {
+  activeWeek = i;
+  checked = {};
+  workoutSection = "warmup";
+  stopRest();
+  renderWorkout();
+}
+
+function setSection(s) {
+  workoutSection = s;
+  renderSectionTabs();
+  renderWorkoutContent();
+}
+
+function toggleSet(key) {
+  const wasDone = checked[key];
+  checked[key] = !wasDone;
+  if (!wasDone) startRest();
+  renderWeekHeader();
+  renderWorkoutContent();
+}
+
+function startRest() {
+  stopRest();
+  const w = WEEKS[activeWeek];
+  restCount = w.rest;
+  restActive = true;
+  renderRestTimer();
+  restTimer = setInterval(() => {
+    restCount--;
+    if (restCount <= 0) { stopRest(); return; }
+    renderRestTimer();
+  }, 1000);
+}
+
+function stopRest() {
+  if (restTimer) { clearInterval(restTimer); restTimer = null; }
+  restActive = false;
+  renderRestTimer();
+}
+
+function skipRest() { stopRest(); }
+
+// ─── TAB SWITCHING ───────────────────────────────────────────────────────────
+
+function switchTab(tab) {
+  activeTab = tab;
+  ["schedule","nutrition","workout"].forEach(t => {
+    document.getElementById("tab-"+t).classList.toggle("hidden", t!==tab);
+  });
+  document.querySelectorAll(".main-tab").forEach((btn,i) => {
+    btn.classList.toggle("active", ["schedule","nutrition","workout"][i]===tab);
+  });
+  if (tab==="schedule") renderSchedule();
+  if (tab==="nutrition") renderNutrition();
+  if (tab==="workout") renderWorkout();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+
+renderSchedule();
+renderNutrition();
+</script>
+</body>
+</html>
